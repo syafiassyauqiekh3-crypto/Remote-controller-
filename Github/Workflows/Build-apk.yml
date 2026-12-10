@@ -1,0 +1,32 @@
+name: Build APK UniRemote
+
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: 8.11.1
+      - name: Siapkan sumber
+        run: |
+          if [ -f UniRemote.zip ]; then
+            unzip -q -o UniRemote.zip -d _src
+            echo "DIR=_src/UniRemote" >> "$GITHUB_ENV"
+          else
+            echo "DIR=." >> "$GITHUB_ENV"
+          fi
+      - name: Tes dan build
+        run: gradle -p "$DIR" --no-daemon testDebugUnitTest assembleDebug
+      - uses: actions/upload-artifact@v4
+        with:
+          name: UniRemote-apk
+          path: ${{ env.DIR }}/app/build/outputs/apk/debug/*.apk
